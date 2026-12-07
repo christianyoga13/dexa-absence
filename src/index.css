@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Work Sans', system-ui, sans-serif;
+    background-color: #FFF8F5;
+    color: #1F1B17;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Sora', system-ui, sans-serif;
+  }
+}
+
+.tabular-mono {
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes dexaledger-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dexaledger-surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: dexaledger-fade-in 150ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-surface-enter {
+  animation: dexaledger-surface-enter 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
