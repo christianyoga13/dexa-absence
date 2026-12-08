@@ -20,6 +20,16 @@ import {
   formatTimeWib,
 } from '../utils/format';
 
+const MIN_CLOCK_OUT_MS = 4 * 60 * 60 * 1000;
+
+function formatCountdown(ms: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
 export function WfhAttendancePage() {
   const [now, setNow] = useState(new Date());
   const [todayRecord, setTodayRecord] = useState<AttendanceRecord | null>(null);
@@ -70,6 +80,14 @@ export function WfhAttendancePage() {
   }, [loadData, page]);
 
   const handleAttendanceSubmit = async (action: 'clock-in' | 'clock-out') => {
+    if (action === 'clock-out' && isClockOutLocked) {
+      setFeedback({
+        type: 'error',
+        message: 'Absen pulang hanya dapat dilakukan minimal 4 jam setelah absen masuk.',
+      });
+      return;
+    }
+
     if (!photoFile) {
       setFeedback({
         type: 'error',
@@ -182,6 +200,14 @@ export function WfhAttendancePage() {
   const isDoneToday = todayRecord?.status === 'COMPLETED';
   const liveClock = formatLiveClockWib(now);
 
+  const earliestClockOutMs = todayRecord?.clockInAt
+    ? new Date(todayRecord.clockInAt).getTime() + MIN_CLOCK_OUT_MS
+    : 0;
+  const remainingClockOutMs = canClockOut
+    ? Math.max(0, earliestClockOutMs - now.getTime())
+    : 0;
+  const isClockOutLocked = canClockOut && remainingClockOutMs > 0;
+
   return (
     <Layout>
       <div className="space-y-4 sm:space-y-5">
@@ -288,17 +314,36 @@ export function WfhAttendancePage() {
                 )}
 
                 {canClockOut && (
-                  <Button
-                    type="button"
-                    variant="danger"
-                    size="lg"
-                    className="w-full"
-                    loading={submitting}
-                    onClick={() => handleAttendanceSubmit('clock-out')}
-                    icon={<LogOut className="h-4 w-4" />}
-                  >
-                    Catat Absen Pulang
-                  </Button>
+                  <div className="space-y-2.5">
+                    {isClockOutLocked && (
+                      <div className="rounded border border-line bg-paper-low px-3.5 py-2.5 text-xs text-ink-muted">
+                        <p className="font-semibold text-ink">
+                          Absen pulang tersedia mulai pukul{' '}
+                          <span className="tabular-mono">
+                            {formatTimeWib(new Date(earliestClockOutMs).toISOString())}
+                          </span>
+                        </p>
+                        <p className="mt-0.5">
+                          Minimal 4 jam setelah absen masuk • Sisa waktu:{' '}
+                          <span className="tabular-mono font-semibold text-crimson">
+                            {formatCountdown(remainingClockOutMs)}
+                          </span>
+                        </p>
+                      </div>
+                    )}
+                    <Button
+                      type="button"
+                      variant="danger"
+                      size="lg"
+                      className="w-full"
+                      disabled={isClockOutLocked}
+                      loading={submitting}
+                      onClick={() => handleAttendanceSubmit('clock-out')}
+                      icon={<LogOut className="h-4 w-4" />}
+                    >
+                      Catat Absen Pulang
+                    </Button>
+                  </div>
                 )}
               </div>
             )}

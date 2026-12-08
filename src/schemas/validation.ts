@@ -15,10 +15,9 @@ export function toFieldErrors(error: z.ZodError): FieldErrors {
 
 export const loginSchema = z.object({
   email: z
-    .string()
+    .email('Format alamat email tidak valid.')
     .trim()
-    .min(1, 'Alamat email wajib diisi.')
-    .email('Format alamat email tidak valid.'),
+    .min(1, 'Alamat email wajib diisi.'),
   password: z.string().min(1, 'Kata sandi wajib diisi.'),
 });
 
@@ -60,7 +59,13 @@ export const changePasswordSchema = z
     newPassword: z
       .string()
       .min(8, 'Kata sandi baru minimal 8 karakter.')
-      .max(72, 'Kata sandi baru maksimal 72 karakter.'),
+      .max(72, 'Kata sandi baru maksimal 72 karakter.')
+      .regex(/[A-Z]/, 'Kata sandi baru harus mengandung minimal 1 huruf kapital.')
+      .regex(/\d/, 'Kata sandi baru harus mengandung minimal 1 angka.')
+      .regex(
+        /[^A-Za-z0-9\s]/,
+        'Kata sandi baru harus mengandung minimal 1 tanda baca/simbol.',
+      ),
     confirmPassword: z.string().min(1, 'Konfirmasi kata sandi wajib diisi.'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -75,10 +80,9 @@ export const changePasswordSchema = z
 export const updateEmployeeSchema = z.object({
   ...baseEmployeeFields,
   email: z
-    .string()
+    .email('Format alamat email tidak valid.')
     .trim()
     .min(1, 'Alamat email wajib diisi.')
-    .email('Format alamat email tidak valid.')
     .max(150, 'Alamat email maksimal 150 karakter.'),
   employeeCode: z
     .string()

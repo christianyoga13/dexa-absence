@@ -96,7 +96,7 @@ export function ForceChangePasswordPage() {
           <Input
             label="Kata Sandi Baru"
             type="password"
-            placeholder="Minimal 8 karakter"
+            placeholder="Min. 8 karakter, 1 kapital, 1 angka, 1 tanda baca"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             error={fieldErrors.newPassword}
