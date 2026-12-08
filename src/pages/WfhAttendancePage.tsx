@@ -94,13 +94,6 @@ export function WfhAttendancePage() {
 
       setPhotoFile(null);
       setNotes('');
-      setFeedback({
-        type: 'success',
-        message:
-          action === 'clock-in'
-            ? 'Absen masuk WFH berhasil dicatat.'
-            : 'Absen pulang WFH berhasil dicatat.',
-      });
       await loadData(1);
       setPage(1);
     } catch (err) {
