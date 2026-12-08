@@ -14,10 +14,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold transition-colors duration-100 ease-out sm:text-sm ${
+    `inline-flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors duration-100 ease-out sm:text-sm ${
       isActive
-        ? 'bg-white text-[#780026] ring-1 ring-[#E0BEC1]'
-        : 'text-[#594143] hover:bg-white/60 hover:text-[#1F1B17]'
+        ? 'border-[#780026] text-[#780026]'
+        : 'border-transparent text-[#594143] hover:border-[#E0BEC1] hover:text-[#1F1B17]'
     }`;
 
   return (
@@ -35,19 +35,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          {user?.role === 'HRD_ADMIN' && (
-            <nav className="hidden items-center gap-1 rounded border border-[#E0BEC1] bg-[#FCF2EB] p-1 md:flex">
-              <NavLink to="/hrd/monitoring" className={navLinkClass}>
-                <ClipboardList className="h-4 w-4" />
-                Monitoring Absensi
-              </NavLink>
-              <NavLink to="/hrd/employees" className={navLinkClass}>
-                <Users className="h-4 w-4" />
-                Data Karyawan
-              </NavLink>
-            </nav>
-          )}
-
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-ink">
@@ -58,11 +45,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {user?.department}
               </p>
             </div>
-            {user?.role !== 'HRD_ADMIN' && (
-              <span className="max-w-[130px] truncate text-xs font-semibold text-ink sm:hidden">
-                {user?.fullName}
-              </span>
-            )}
+            <span className="max-w-[130px] truncate text-xs font-semibold text-ink sm:hidden">
+              {user?.fullName}
+            </span>
             <Button
               variant="secondary"
               size="sm"
@@ -73,25 +58,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         </div>
-
-        {user?.role === 'HRD_ADMIN' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E0BEC1] bg-[#FCF2EB] px-4 py-2 md:hidden">
-            <nav className="flex items-center gap-1">
-              <NavLink to="/hrd/monitoring" className={navLinkClass}>
-                <ClipboardList className="h-3.5 w-3.5" />
-                Monitoring
-              </NavLink>
-              <NavLink to="/hrd/employees" className={navLinkClass}>
-                <Users className="h-3.5 w-3.5" />
-                Karyawan
-              </NavLink>
-            </nav>
-            <span className="text-xs font-semibold text-ink sm:hidden">
-              {user?.fullName}
-            </span>
-          </div>
-        )}
       </header>
+
+      {user?.role === 'HRD_ADMIN' && (
+        <div className="border-b border-[#E0BEC1] bg-[#FCF2EB]">
+          <nav className="mx-auto flex max-w-[1280px] items-center gap-6 px-4 sm:px-6 lg:px-8">
+            <NavLink to="/hrd/monitoring" className={navLinkClass}>
+              <ClipboardList className="h-4 w-4" />
+              Monitoring Absensi
+            </NavLink>
+            <NavLink to="/hrd/employees" className={navLinkClass}>
+              <Users className="h-4 w-4" />
+              Data Karyawan
+            </NavLink>
+          </nav>
+        </div>
+      )}
 
       <main className="animate-fade-in mx-auto max-w-[1280px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         {children}
